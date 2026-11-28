@@ -1,4 +1,5 @@
 """Bounded Stop / SubagentStop anti-slacking & [CODEX_NEXT] continuation hook."""
+from contextlib import closing
 import hashlib
 import json
 import os
@@ -27,7 +28,7 @@ def claim_action(event, action):
         return False
     db_file.parent.mkdir(parents=True, exist_ok=True)
     scope = json.dumps([session, event["hook_event_name"], event.get("agent_id")])
-    with sqlite3.connect(db_file, timeout=2) as db:
+    with closing(sqlite3.connect(db_file, timeout=2)) as db, db:
         db.execute("BEGIN IMMEDIATE")
         db.execute("CREATE TABLE IF NOT EXISTS recent (scope TEXT, digest BLOB, seen INTEGER, PRIMARY KEY (scope, digest))")
         if not action:
@@ -41,7 +42,7 @@ def claim_action(event, action):
 def _claim_ticket_nudge(session, ticket_key, max_nudges=2):
     db_file = state_db()
     db_file.parent.mkdir(parents=True, exist_ok=True)
-    with sqlite3.connect(db_file, timeout=1) as db:
+    with closing(sqlite3.connect(db_file, timeout=1)) as db, db:
         db.execute("BEGIN IMMEDIATE")
         db.execute("CREATE TABLE IF NOT EXISTS ticket_nudges (owner TEXT, token TEXT, count INTEGER, last_at REAL, PRIMARY KEY (owner, token))")
         row = db.execute("SELECT count FROM ticket_nudges WHERE owner=? AND token=?", (session, ticket_key)).fetchone()
@@ -73,7 +74,7 @@ def continuation(event):
         bdb = board_db()
         if bdb.exists():
             try:
-                with sqlite3.connect(f"file:{bdb}?mode=ro", uri=True, timeout=0.8) as db:
+                with closing(sqlite3.connect(f"file:{bdb}?mode=ro", uri=True, timeout=0.8)) as db:
                     row = db.execute("SELECT id FROM tasks WHERE owner=? AND lane='in_progress' AND updated_at < ? LIMIT 1", (session, time.time() - 120)).fetchone()
                     if row and _claim_ticket_nudge(session, f"board:{row[0]}", max_nudges=2):
                         return {"decision": "block", "reason": f"Task {row[0]} is still in_progress. Ship an artifact or park human blocker."}
