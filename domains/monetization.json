@@ -1,0 +1,28 @@
+{
+  "name": "monetization",
+  "display_name": "Fresh Funded Bounties & Engineering Delivery",
+  "description": "Strict <=14d freshness-filtered revenue pipeline for funded open-source bounties and deliverables.",
+  "kpis": [
+    "Fresh Leads Screened (<=14d, 0 Stale Waste)",
+    "Reproduced Issues with Passing Tests",
+    "Deliverable Packages Ready"
+  ],
+  "roles": {
+    "bounty_scout": {"tier": "tier3-scout", "purpose": "Screen live <=14d funded issues with 30d drop filter"},
+    "patch_builder": {"tier": "tier2-builder", "purpose": "Reproduce locally, write clean fix, pass tests"},
+    "qa_reviewer": {"tier": "tier1-architect", "purpose": "Audit patch quality and submission readiness"}
+  },
+  "starter_tasks": [
+    {
+      "id": "money-fresh-scan",
+      "owner": "monetization-lead",
+      "title": "[Monetization] Filter Live <=14d Funded Engineering Bounties",
+      "category": "monetization",
+      "lane": "ready",
+      "priority": 12,
+      "model_tier": "tier3-scout",
+      "action": "Collect active funded issues updated within 14 days; discard >30d stale items silently.",
+      "acceptance": "JSON list of >=2 reproducible funded issues."
+    }
+  ]
+}

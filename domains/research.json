@@ -1,0 +1,42 @@
+{
+  "name": "research",
+  "display_name": "Autonomous Scientific & Algorithm Research",
+  "description": "Multi-dialog parallel research mode: literature scout, hypothesis waves, experiments, formal proofs, and peer review.",
+  "kpis": [
+    "Falsifiable Hypotheses Tested",
+    "Reproducible Experiment Logs",
+    "Minimal Counterexamples Found",
+    "Formal Proofs / Verified Draft Sections"
+  ],
+  "roles": {
+    "principal_investigator": {"tier": "tier1-architect", "purpose": "Problem formulation, theoretical breakthroughs, synthesis"},
+    "literature_scout": {"tier": "tier3-micro", "purpose": "Paper/code indexing, baseline cataloging"},
+    "hypothesis_generator": {"tier": "tier3-scout", "purpose": "Cross-domain analogies, structural conjectures"},
+    "experiment_builder": {"tier": "tier2-builder", "purpose": "Reference oracles, differential fuzzing, benchmarks"},
+    "formal_reviewer": {"tier": "tier1-architect", "purpose": "Formal verification, counterexample hunting, peer review"}
+  },
+  "starter_tasks": [
+    {
+      "id": "research-g0-oracle",
+      "owner": "pi-lead",
+      "title": "[Research] Establish Independent Reference Oracle & Baseline Metrics",
+      "category": "algorithm",
+      "lane": "ready",
+      "priority": 12,
+      "model_tier": "tier2-builder",
+      "action": "Build exact reference oracle and save reproducible baseline JSON.",
+      "acceptance": "Non-empty benchmark JSON + passing differential checks."
+    },
+    {
+      "id": "research-g1-wave",
+      "owner": "pi-lead",
+      "title": "[Research] Launch 3-Hypothesis Multi-Tier Swarm Wave",
+      "category": "algorithm",
+      "lane": "backlog",
+      "priority": 18,
+      "model_tier": "tier3-scout",
+      "action": "Run swarm_runner.py wave across 3 distinct hypotheses on disjoint outputs.",
+      "acceptance": "3 disjoint hypothesis reports + token ledger entry."
+    }
+  ]
+}

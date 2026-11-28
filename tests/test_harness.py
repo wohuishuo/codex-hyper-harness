@@ -9,6 +9,7 @@ import unittest
 HARNESS_DIR = Path(__file__).resolve().parents[1] / "harness"
 sys.path.insert(0, str(HARNESS_DIR))
 
+import hyperctl as hc
 import mission_board as mb
 import priority_build_queue as pbq
 import stop_guard_hook as hook
@@ -76,6 +77,29 @@ class SanitizedHarnessTests(unittest.TestCase):
                 mb.seed_backlog(db)
             res = sup.pulse(db_file)
             self.assertFalse(res["ESCALATION_NEEDED"])
+
+    def test_hyperctl_domain_switching_and_seeding(self):
+        with TemporaryDirectory() as td:
+            old_state = os.environ.get("CODEX_HARNESS_STATE_DIR")
+            old_db = os.environ.get("CODEX_MISSION_BOARD_DB")
+            os.environ["CODEX_HARNESS_STATE_DIR"] = td
+            os.environ["CODEX_MISSION_BOARD_DB"] = str(Path(td) / "board.sqlite3")
+            try:
+                domains = hc.list_domains()
+                self.assertGreaterEqual(len(domains), 3)
+                cfg, seeded = hc.use_domain("research", seed=True)
+                self.assertEqual(cfg["name"], "research")
+                self.assertGreaterEqual(seeded, 2)
+                self.assertEqual(hc.get_active_domain()["name"], "research")
+            finally:
+                if old_state is None:
+                    os.environ.pop("CODEX_HARNESS_STATE_DIR", None)
+                else:
+                    os.environ["CODEX_HARNESS_STATE_DIR"] = old_state
+                if old_db is None:
+                    os.environ.pop("CODEX_MISSION_BOARD_DB", None)
+                else:
+                    os.environ["CODEX_MISSION_BOARD_DB"] = old_db
 
 
 if __name__ == "__main__":

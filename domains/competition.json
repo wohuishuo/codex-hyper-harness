@@ -1,0 +1,30 @@
+{
+  "name": "competition",
+  "display_name": "Algorithm & Prize Competitions",
+  "description": "Multi-lane parallel contest sprint with priority build queue and strict AI-compliance filtering.",
+  "kpis": [
+    "Official Score Delta vs Baseline",
+    "Leaderboard Rank Gap to Prize Tier",
+    "Passing Local Benchmarks & Formal Proofs",
+    "Verified Submission Packages"
+  ],
+  "roles": {
+    "architect": {"tier": "tier1-architect", "purpose": "Breakthrough algorithms, formal proofs, final verification"},
+    "heuristic_coder": {"tier": "tier2-builder", "purpose": "Solvers, evaluators, feature pipelines"},
+    "scout": {"tier": "tier3-scout", "purpose": "Multi-family hypothesis breadth, rule pre-check"},
+    "micro": {"tier": "tier3-micro", "purpose": "Extraction, schema checks, scaffolding"}
+  },
+  "starter_tasks": [
+    {
+      "id": "comp-baseline-check",
+      "owner": "algo-lead",
+      "title": "Audit Active Contest Score Deltas & Prune Dead Leads",
+      "category": "competition",
+      "lane": "ready",
+      "priority": 15,
+      "model_tier": "tier3-scout",
+      "action": "Collect latest build outputs and update contest score deltas.",
+      "acceptance": "Updated score metric recorded on mission board."
+    }
+  ]
+}

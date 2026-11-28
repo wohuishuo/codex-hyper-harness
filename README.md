@@ -62,9 +62,22 @@ python harness/supervisor.py pulse --auto-refill --kick-builds
 # 5. Run a tiered subagent wave (dry-run or live)
 python harness/swarm_runner.py dry-run --spec examples/wave.example.json
 
-# 6. Run tests
+# 6. Use the unified multi-domain CLI cockpit (switch between competition / research / monetization)
+python harness/hyperctl.py status
+python harness/hyperctl.py domain list
+python harness/hyperctl.py domain seed research   # Switch & seed autonomous scientific research mode
+python harness/hyperctl.py shell                  # Interactive terminal cockpit
+
+# 7. Run tests
 python -m unittest discover -s tests -v
 ```
+
+## Multi-Domain Modes (`domains/`)
+
+Codex Hyper-Harness is domain-agnostic. Switch roles, KPIs, and starter pipelines without rewriting the orchestrator:
+- `domains/competition.json`: Multi-contest sprint (solvers, benchmarks, submissions).
+- `domains/research.json`: Autonomous scientific & algorithm research (Principal Investigator, Literature Scout, Hypothesis Generator, Experiment Builder, Formal Reviewer).
+- `domains/monetization.json`: Fresh `<=14d` funded open-source bounties & deliverables.
 
 ## Documentation
 
