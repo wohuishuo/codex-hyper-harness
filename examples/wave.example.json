@@ -1,0 +1,23 @@
+{
+  "summary_path": "state/wave-summary.json",
+  "tasks": [
+    {
+      "id": "scout-bounties",
+      "owner": "monetization-lead",
+      "tier": "tier3-scout",
+      "cwd": ".",
+      "output": "state/wave-bounties.md",
+      "timeout": 180,
+      "prompt": "List active funded tasks updated within 14 days and save verified URLs."
+    },
+    {
+      "id": "bench-baseline",
+      "owner": "algo-lead",
+      "tier": "tier2-builder",
+      "cwd": ".",
+      "output": "state/wave-baseline.md",
+      "timeout": 300,
+      "prompt": "Run local benchmark baseline and write reproducible metrics."
+    }
+  ]
+}

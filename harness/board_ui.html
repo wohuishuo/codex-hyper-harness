@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Codex Hyper-Harness · Mission Board</title>
+<style>
+  body { margin:0; font-family: system-ui, sans-serif; background:#0b0f17; color:#e6edf7; }
+  header { display:flex; justify-content:space-between; padding:12px 20px; border-bottom:1px solid #25304a; }
+  .board { display:grid; grid-template-columns:repeat(6, minmax(220px,1fr)); gap:12px; padding:16px; }
+  .col { background:#121826; border:1px solid #25304a; border-radius:8px; padding:10px; min-height:320px; }
+  .task { background:#182032; border:1px solid #25304a; border-radius:6px; padding:8px; margin-top:8px; font-size:12px; }
+</style>
+</head>
+<body>
+<header><b>Codex Hyper-Harness · Mission Board</b><span id="ts">loading...</span></header>
+<div class="board" id="board"></div>
+<script>
+const LANES = ["backlog","ready","in_progress","waiting","needs_human","done"];
+async function load() {
+  const r = await fetch("/api/state");
+  if (!r.ok) return;
+  const d = await r.json();
+  document.getElementById("ts").textContent = d.ts;
+  const byLane = d.board.by_lane || {};
+  document.getElementById("board").innerHTML = LANES.map(l => `
+    <div class="col"><b>${l} (${(byLane[l]||[]).length})</b>
+      ${(byLane[l]||[]).map(t => `<div class="task"><div>P${t.priority} · ${t.owner} · ${t.model_tier}</div><b>${t.title}</b></div>`).join("")}
+    </div>`).join("");
+}
+load(); setInterval(load, 5000);
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"harness/stop_guard_hook.py\"",
+            "timeout": 5,
+            "statusMessage": "Checking for an authorized next step"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"harness/stop_guard_hook.py\"",
+            "timeout": 5,
+            "statusMessage": "Checking for an authorized next step"
+          }
+        ]
+      }
+    ]
+  }
+}
