@@ -9,6 +9,7 @@ import unittest
 HARNESS_DIR = Path(__file__).resolve().parents[1] / "harness"
 sys.path.insert(0, str(HARNESS_DIR))
 
+import edge_wake as ew
 import hyperctl as hc
 import integrity_guard as ig
 import mission_board as mb
@@ -29,6 +30,9 @@ class SanitizedHarnessTests(unittest.TestCase):
                 mb.add_task(db, "t1", "w1", "Build solver", "algorithm", "ready", 10, "tier2-builder", "code", "artifact")
                 mb.add_task(db, "t2", "w1", "Backup task", "algorithm", "backlog", 20, "tier3-scout", "code", "artifact")
                 self.assertEqual(mb.next_task(db, "w1")["id"], "t1")
+                for bogus in ("scope conflict requires special approval", "extension disconnected", "agree to terms"):
+                    with self.assertRaises(ValueError):
+                        mb.block_human(db, "t1", bogus)
                 blocked, nxt = mb.block_human(db, "t1", "needs login")
                 self.assertEqual(blocked["id"], "t1")
                 self.assertEqual(nxt["id"], "t2")
@@ -125,11 +129,16 @@ class SanitizedHarnessTests(unittest.TestCase):
             self.assertTrue(sg.evaluate_request({"action": "submit", "submission_policy": "one_shot"}, audit)["allowed"])
 
             db_file = root / "ledger.sqlite3"
-            with closing(mb.connect(db_file)) as db:
-                mb.seed_backlog(db)
+                with closing(mb.connect(db_file)) as db:
+                    mb.seed_backlog(db)
+                    forced, _ = mb.block_human(db, "algo-baseline-bench", "manual gate override", force=True)
+                    self.assertEqual(forced["id"], "algo-baseline-bench")
             led = rl.generate_ledger(root / "out", db_file)
             self.assertGreaterEqual(led["rows"], 4)
             self.assertEqual(sp.recommended_headless_slots(8.0, 40.0, 20, 14), 6)
+            diag = ew.diagnose(plugin_scripts=root / "missing")
+            for k in ("ok", "woke", "browser_running", "extension_enabled", "native_host_ok", "diagnostics", "error"):
+                self.assertIn(k, diag)
 
 
 if __name__ == "__main__":

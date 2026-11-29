@@ -156,15 +156,48 @@ def complete_task(db, task_id, artifact_path, score_metric=None):
     return dict(db.execute("SELECT * FROM tasks WHERE id=?", (task_id,)).fetchone())
 
 
-def block_human(db, task_id, reason):
-    if not str(reason or "").strip():
+FORBIDDEN_BLOCK_PATTERNS = (
+    "scope conflict", "exclusive responsibility", "special approval", "requires approval",
+    "legal authorization", "agree to terms", "privacy policy", "check terms",
+    "extension disconnected", "no edge found", "browser-client", "timeout", "timed out", "eof",
+    "compilation failed", "environment error",
+    "特批", "独占职责", "职责范围", "范围冲突", "合法授权", "同意条款", "未发现可连接", "扩展未连接", "编译失败",
+)
+GENUINE_HUMAN_GATE_PATTERNS = (
+    "login", "sign in", "sms", "otp", "qr", "kyc", "passport", "captcha", "turnstile",
+    "cloudflare", "2fa", "mfa", "payment", "password",
+    "登录", "验证码", "扫码", "人脸", "护照", "实名", "人机验证", "付款", "支付", "密码",
+)
+
+
+def block_human(db, task_id, reason, force=False):
+    text = str(reason or "").strip()
+    if not text:
         raise ValueError("human blocker reason required")
-    now = time.time()
+    lowered = text.lower()
     with db:
         row = db.execute("SELECT * FROM tasks WHERE id=?", (task_id,)).fetchone()
         if not row:
             raise ValueError(f"task not found: {task_id}")
-        db.execute("UPDATE tasks SET lane='needs_human', blocker_reason=?, updated_at=? WHERE id=?", (reason.strip(), now, task_id))
+    if not force:
+        matched_forbidden = [p for p in FORBIDDEN_BLOCK_PATTERNS if p in lowered]
+        if matched_forbidden:
+            with db:
+                db.execute("UPDATE tasks SET slacking_flags=slacking_flags+1, updated_at=? WHERE id=?", (time.time(), task_id))
+            raise ValueError(
+                f"rejected bogus block-human ({', '.join(matched_forbidden)}): "
+                "use 3-strike self-rescue or edge_wake instead of dumping on the human"
+            )
+        if not any(p in lowered for p in GENUINE_HUMAN_GATE_PATTERNS):
+            with db:
+                db.execute("UPDATE tasks SET slacking_flags=slacking_flags+1, updated_at=? WHERE id=?", (time.time(), task_id))
+            raise ValueError(
+                "rejected block-human: reason must name a genuine human-only gate "
+                "(login/CAPTCHA/SMS/QR/KYC/payment)"
+            )
+    now = time.time()
+    with db:
+        db.execute("UPDATE tasks SET lane='needs_human', blocker_reason=?, updated_at=? WHERE id=?", (text, now, task_id))
     return dict(row), next_task(db, row["owner"])
 
 

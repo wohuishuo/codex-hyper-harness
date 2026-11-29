@@ -16,3 +16,7 @@ Asking an LLM to "verify if source X can pay in 2 days" causes it to dutifully a
 ## 4. Meta-Work Spirals
 Workers given access to global hook/scheduler docs sometimes spend turns "testing hooks".
 - **Fix**: Restrict hook/scheduler edits strictly to the Controller role and ban worker hook tests in every worker `AGENTS.md`.
+
+## 5. Early Quitting, Bogus `needs_human` Dumps & Browser Tab Clutter
+When hit by a minor tool hiccup, scope mismatch, or idle MV3 browser extension, passive agents dump work onto the human (`needs_human`) or spawn duplicate browser tab groups instead of claiming existing logged-in tabs.
+- **Fix**: Enforce a **3-Strike Self-Rescue & Anti-Local-Minimum Mandate** in `AGENTS.md`, enforce `FORBIDDEN_BLOCK_PATTERNS` / `GENUINE_HUMAN_GATE_PATTERNS` directly inside `mission_board.block_human()` (auto-flagging bogus excuses as slacking), wake idle Edge MV3 workers via `edge_wake.py --wake`, and mandate `browser.user.openTabs()` + `browser.user.claimTab(tab)` to reuse existing left-side logged-in tab groups without creating extra tab groups.
