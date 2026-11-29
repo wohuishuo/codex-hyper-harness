@@ -2,3 +2,7 @@ model = "gpt-6.2-astra"
 model_reasoning_effort = "high"
 model_verbosity = "low"
 personality = "pragmatic"
+service_tier = "default"
+
+[features]
+fast_mode = false

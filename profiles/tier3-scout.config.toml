@@ -2,3 +2,7 @@ model = "gpt-6-luna"
 model_reasoning_effort = "low"
 model_verbosity = "low"
 personality = "pragmatic"
+service_tier = "default"
+
+[features]
+fast_mode = false

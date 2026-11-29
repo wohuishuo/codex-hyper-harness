@@ -52,8 +52,8 @@ def build_exec_command(tier, cwd, output_path, prompt, codex_bin="codex"):
     if tier not in TIER_PROFILES:
         raise ValueError(f"unknown tier: {tier}")
     return [
-        codex_bin, "exec", "-p", tier, "--skip-git-repo-check", "--json",
-        "-C", str(Path(cwd).resolve()), "-o", str(Path(output_path).resolve()),
+        codex_bin, "exec", "-p", tier, "-c", "service_tier=default", "-c", "features.fast_mode=false",
+        "--skip-git-repo-check", "--json", "-C", str(Path(cwd).resolve()), "-o", str(Path(output_path).resolve()),
         SILENT_PREAMBLE + prompt.strip(),
     ]
 

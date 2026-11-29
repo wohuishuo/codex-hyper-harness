@@ -79,6 +79,12 @@ Codex Hyper-Harness is domain-agnostic. Switch roles, KPIs, and starter pipeline
 - `domains/research.json`: Autonomous scientific & algorithm research (Principal Investigator, Literature Scout, Hypothesis Generator, Experiment Builder, Formal Reviewer).
 - `domains/monetization.json`: Fresh `<=14d` funded open-source bounties & deliverables.
 
+- **Tier 0 Supervisor (`harness/supervisor.py`)**: Zero-token loop detecting slacking, auto-refilling idle workers, and protecting quota.
+- **Anti-Tamper Integrity Guard (`harness/integrity_guard.py`)**: SHA-256 verification and automatic restoration for `AGENTS.md`, stop hooks, and `service_tier=default` / `fast_mode=false` config invariants.
+- **Reality Ledger (`harness/reality_ledger.py`)**: Generates Excel-compatible UTF-8-BOM CSV and Markdown tables separating real code/package artifacts from prose memos.
+- **One-Shot Submission Gate (`harness/submission_gate.py`)**: Requires independent `tier1-architect` PASS audit (`readiness_score >= 85`) before consuming one-shot submissions, and positive local delta on multi-submit contests.
+- **Hybrid Parallel Pool (`harness/swarm_pool.py`)**: Hardware-aware dynamic concurrency scaling across desktop threads + headless swarm workers.
+
 ## Documentation
 
 - [Architecture Deep Dive](docs/ARCHITECTURE.md)

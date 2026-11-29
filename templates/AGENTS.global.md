@@ -16,3 +16,4 @@
 ## 4. Anti-Slacking & Pivot-on-Wait
 - Status memos and hook tests NEVER count as `complete`.
 - Never sit idle while waiting on builds or human logins: park human gates with `mission_board.py block-human` and pull the next task via `mission_board.py next`.
+- For pre-authorized accounts in a shared browser session, ticking standard contest rules/privacy checkboxes and clicking an already-signed-in OAuth account are authorized—reserve `needs_human` strictly for real CAPTCHA, SMS OTP, QR scan, or biometric/ID KYC.

@@ -10,10 +10,14 @@ HARNESS_DIR = Path(__file__).resolve().parents[1] / "harness"
 sys.path.insert(0, str(HARNESS_DIR))
 
 import hyperctl as hc
+import integrity_guard as ig
 import mission_board as mb
 import priority_build_queue as pbq
+import reality_ledger as rl
 import stop_guard_hook as hook
+import submission_gate as sg
 import supervisor as sup
+import swarm_pool as sp
 import swarm_runner as sr
 
 
@@ -100,6 +104,32 @@ class SanitizedHarnessTests(unittest.TestCase):
                     os.environ.pop("CODEX_MISSION_BOARD_DB", None)
                 else:
                     os.environ["CODEX_MISSION_BOARD_DB"] = old_db
+
+    def test_integrity_gate_ledger_and_pool(self):
+        with TemporaryDirectory() as td:
+            root = Path(td)
+            f1 = root / "AGENTS.md"
+            f1.write_text("# clean\n", encoding="utf-8")
+            cfg = root / "config.toml"
+            cfg.write_text('model_verbosity = "low"\npersonality = "pragmatic"\nservice_tier = "default"\n[features]\nmulti_agent = true\nfast_mode = false\n', encoding="utf-8")
+            gdir = root / "golden"
+            ig.snapshot({"a": f1}, golden_dir=gdir)
+            f1.write_text("# tampered\n", encoding="utf-8")
+            res = ig.check(auto_restore=True, golden_dir=gdir, cfg_path=cfg)
+            self.assertFalse(res["ok"])
+            self.assertEqual(f1.read_text(encoding="utf-8"), "# clean\n")
+
+            audit = root / "audit.json"
+            self.assertFalse(sg.evaluate_request({"action": "submit", "submission_policy": "one_shot"}, audit)["allowed"])
+            audit.write_text(json.dumps({"tests_passed": True, "verdict": "PASS", "reviewer_tier": "tier1-architect", "readiness_score": 90}))
+            self.assertTrue(sg.evaluate_request({"action": "submit", "submission_policy": "one_shot"}, audit)["allowed"])
+
+            db_file = root / "ledger.sqlite3"
+            with closing(mb.connect(db_file)) as db:
+                mb.seed_backlog(db)
+            led = rl.generate_ledger(root / "out", db_file)
+            self.assertGreaterEqual(led["rows"], 4)
+            self.assertEqual(sp.recommended_headless_slots(8.0, 40.0, 20, 14), 6)
 
 
 if __name__ == "__main__":
