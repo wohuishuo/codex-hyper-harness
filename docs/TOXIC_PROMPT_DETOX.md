@@ -20,3 +20,7 @@ Workers given access to global hook/scheduler docs sometimes spend turns "testin
 ## 5. Early Quitting, Bogus `needs_human` Dumps & Browser Tab Clutter
 When hit by a minor tool hiccup, scope mismatch, or idle MV3 browser extension, passive agents dump work onto the human (`needs_human`) or spawn duplicate browser tab groups instead of claiming existing logged-in tabs.
 - **Fix**: Enforce a **3-Strike Self-Rescue & Anti-Local-Minimum Mandate** in `AGENTS.md`, enforce `FORBIDDEN_BLOCK_PATTERNS` / `GENUINE_HUMAN_GATE_PATTERNS` directly inside `mission_board.block_human()` (auto-flagging bogus excuses as slacking), wake idle Edge MV3 workers via `edge_wake.py --wake`, and mandate `browser.user.openTabs()` + `browser.user.claimTab(tab)` to reuse existing left-side logged-in tab groups without creating extra tab groups.
+
+## 6. Single-Browser Bottleneck & Self-Service CLI Rule
+When 10+ workers send every public web check, rule lookup, or doc download into a single FIFO browser executor, real submissions get starved behind read-only scrapes.
+- **Fix**: Enforce a **Zero-Browser-Queue-First Self-Service Mandate** in `AGENTS.md` (use `curl`/Python/CLI directly for public pages & datasets, reserve browser requests strictly for `action: "submit"` and login-gated clicks) and sort the browser dispatcher queue submission-first (`submit = -10`, downloads = `0`, read-only = `5`).
