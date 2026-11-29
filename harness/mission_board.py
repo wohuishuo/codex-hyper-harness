@@ -159,7 +159,7 @@ def complete_task(db, task_id, artifact_path, score_metric=None):
 FORBIDDEN_BLOCK_PATTERNS = (
     "scope conflict", "exclusive responsibility", "special approval", "requires approval",
     "legal authorization", "agree to terms", "privacy policy", "check terms",
-    "extension disconnected", "no edge found", "browser-client", "timeout", "timed out", "eof",
+    "extension disconnected", "no edge found", "browser is not available", "browser-client", "timeout", "timed out", "eof",
     "compilation failed", "environment error",
     "特批", "独占职责", "职责范围", "范围冲突", "合法授权", "同意条款", "未发现可连接", "扩展未连接", "编译失败",
 )
