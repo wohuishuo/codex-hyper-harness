@@ -129,10 +129,10 @@ class SanitizedHarnessTests(unittest.TestCase):
             self.assertTrue(sg.evaluate_request({"action": "submit", "submission_policy": "one_shot"}, audit)["allowed"])
 
             db_file = root / "ledger.sqlite3"
-                with closing(mb.connect(db_file)) as db:
-                    mb.seed_backlog(db)
-                    forced, _ = mb.block_human(db, "algo-baseline-bench", "manual gate override", force=True)
-                    self.assertEqual(forced["id"], "algo-baseline-bench")
+            with closing(mb.connect(db_file)) as db:
+                mb.seed_backlog(db)
+                forced, _ = mb.block_human(db, "algo-baseline-bench", "manual gate override", force=True)
+                self.assertEqual(forced["id"], "algo-baseline-bench")
             led = rl.generate_ledger(root / "out", db_file)
             self.assertGreaterEqual(led["rows"], 4)
             self.assertEqual(sp.recommended_headless_slots(8.0, 40.0, 20, 14), 6)
